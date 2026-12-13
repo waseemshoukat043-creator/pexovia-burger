@@ -1,1 +1,57 @@
-{% extends 'base.html' %}{% block title %}Order Confirmed — PEXOVIA{% endblock %}{% block content %}<section class="form-page confirm"><div class="success-mark">✓</div><div class="step">DEMO ORDER RECEIVED</div><h1>Thank you,<br><span>{{ order.customer }}.</span></h1><p>Your demo order <strong>{{ order.number }}</strong> has been created on this website.</p><div class="panel order-details"><p><b>Delivery:</b> {{ order.address }}</p><p><b>Phone:</b> {{ order.phone }}</p>{% for item in order.items %}<p>{{ item.name }} × {{ item.qty }} — Rs. {{ '{:,}'.format(item.subtotal) }}</p>{% endfor %}<hr><h3>Total: Rs. {{ '{:,}'.format(order.total) }}</h3></div><a class="btn" href="{{ url_for('home') }}">Back to home →</a></section>{% endblock %}
+
+{% extends 'base.html' %}
+
+{% block title %}Order Confirmed — PEXOVIA{% endblock %}
+
+{% block content %}
+<section class="form-page confirm">
+
+    <div class="success-mark">✓</div>
+
+    <div class="step">ORDER RECEIVED</div>
+
+    <h1>
+        Thank you,<br>
+        <span>{{ order['customer'] }}.</span>
+    </h1>
+
+    <p>
+        Your order
+        <strong>{{ order['number'] }}</strong>
+        has been successfully received.
+    </p>
+
+    <div class="panel order-details">
+
+        <p>
+            <b>Delivery:</b>
+            {{ order['address'] }}
+        </p>
+
+        <p>
+            <b>Phone:</b>
+            {{ order['phone'] }}
+        </p>
+
+        {% for item in order['items'] %}
+        <p>
+            {{ item['name'] }}
+            × {{ item['qty'] }}
+            — Rs. {{ '{:,}'.format(item['subtotal']|int) }}
+        </p>
+        {% endfor %}
+
+        <hr>
+
+        <h3>
+            Total: Rs. {{ '{:,}'.format(order['total']|int) }}
+        </h3>
+
+    </div>
+
+    <a class="btn" href="{{ url_for('home') }}">
+        Back to home →
+    </a>
+
+</section>
+{% endblock %}
