@@ -1,0 +1,54 @@
+
+{% extends 'base.html' %}
+{% block title %}Admin Sign In — BUNORA{% endblock %}
+
+{% block content %}
+<section class="form-page">
+    <div class="step">STAFF ACCESS</div>
+    <h1>BUNORA <span>Admin.</span></h1>
+    <p>Sign in to manage menu availability and kitchen orders.</p>
+
+    <form method="post" class="panel">
+        <input type="hidden" name="csrf_token" value="{{ admin_csrf_token }}">
+
+        <label for="password">Admin password</label>
+
+        <div class="password-control">
+            <input
+                id="password"
+                type="password"
+                name="password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button
+                type="button"
+                id="togglePassword"
+                aria-label="Show password"
+                aria-pressed="false"
+            >Show</button>
+        </div>
+
+        <button class="btn full" type="submit">
+            Sign in →
+        </button>
+    </form>
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const password = document.getElementById("password");
+    const toggle = document.getElementById("togglePassword");
+
+    toggle.addEventListener("click", function () {
+        const isHidden = password.type === "password";
+
+        password.type = isHidden ? "text" : "password";
+        toggle.textContent = isHidden ? "Hide" : "Show";
+        toggle.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+        toggle.setAttribute("aria-pressed", String(isHidden));
+    });
+});
+</script>
+{% endblock %}

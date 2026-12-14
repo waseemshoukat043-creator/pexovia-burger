@@ -1,7 +1,7 @@
 
 {% extends 'base.html' %}
 
-{% block title %}Order Confirmed — PEXOVIA{% endblock %}
+{% block title %}Order Confirmed — BUNORA{% endblock %}
 
 {% block content %}
 <section class="form-page confirm">
@@ -33,12 +33,17 @@
             {{ order['phone'] }}
         </p>
 
+        <p><b>Status:</b> {{ order.get('status', 'Received') }}</p>
+
         {% for item in order['items'] %}
         <p>
             {{ item['name'] }}
             × {{ item['qty'] }}
             — Rs. {{ '{:,}'.format(item['subtotal']|int) }}
         </p>
+        {% if item.get('addons') %}
+        <small>Extras: {{ item['addons']|map(attribute='name')|join(', ') }}</small>
+        {% endif %}
         {% endfor %}
 
         <hr>
@@ -52,6 +57,7 @@
     <a class="btn" href="{{ url_for('home') }}">
         Back to home →
     </a>
+    <a class="text-btn confirm-track" href="{{ url_for('track_order') }}">Track this order</a>
 
 </section>
 {% endblock %}

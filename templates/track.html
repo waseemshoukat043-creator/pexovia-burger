@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Track an Order — BUNORA{% endblock %}
+{% block content %}
+<section class="form-page">
+    <div class="step">YOUR ORDER, YOUR WAY</div>
+    <h1>Track your <span>order.</span></h1>
+    <p>Enter the BUNORA order number from your confirmation to see its latest status.</p>
+    <form method="post" class="panel">
+        <label for="order-number">Order number</label>
+        <input id="order-number" name="order_number" value="{{ request.form.get('order_number','') }}" placeholder="BN1234ABCD" maxlength="32" required>
+        <button class="btn full" type="submit">Find my order →</button>
+    </form>
+    {% if order %}
+    <div class="panel order-details">
+        <div class="step">ORDER {{ order.number }}</div>
+        <h2>{{ order.status }}</h2>
+        <p>For {{ order.customer }} · Total Rs. {{ '{:,}'.format(order.total) }}</p>
+        <h3>Status updates</h3>
+        <ol class="status-history">
+            {% for event in order.get('status_history', []) %}
+            <li><strong>{{ event.status }}</strong>{% if event.created_at %}<small>{{ event.created_at }}</small>{% endif %}</li>
+            {% endfor %}
+        </ol>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

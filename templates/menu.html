@@ -1,1 +1,66 @@
-{% extends 'base.html' %}{% block title %}Menu — PEXOVIA{% endblock %}{% block content %}<section class="page-head"><div class="step">STEP 02 / 05 · DELIVERING TO {{ session.get('location','') }}</div><h1>Our <span>Menu.</span></h1><p>Freshly prepared favorites, made to satisfy.</p></section><section class="products">{% for p in products %}<article class="product"><div class="product-art">{{ p.emoji }}</div><div class="product-info"><small>{{ p.category }}</small><h3>{{ p.name }}</h3><p>{{ p.description }}</p><div class="product-bottom"><strong>Rs. {{ '{:,}'.format(p.price) }}</strong><form method="post" action="{{ url_for('add_to_cart', product_id=p.id) }}"><button class="add-btn">＋ Add</button></form></div></div></article>{% endfor %}</section><div class="center-action"><a class="btn" href="{{ url_for('cart') }}">View cart ({{ cart_count }}) →</a></div>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Menu — BUNORA{% endblock %}
+{% block content %}
+<section class="page-head">
+    <div class="step">STEP 02 / 05 · DELIVERING TO {{ session.get('location','') }}</div>
+    <h1>Our <span>Menu.</span></h1>
+    <p>Made fresh, exactly how you like it.</p>
+</section>
+<section class="menu-tools">
+    <form method="get" action="{{ url_for('menu') }}" class="menu-search">
+        <label class="sr-only" for="menu-search">Search the menu</label>
+        <input id="menu-search" type="search" name="q" value="{{ query }}" placeholder="Search burgers, fries, shakes...">
+        <select name="category" aria-label="Filter by category">
+            <option value="">All categories</option>
+            {% for category in categories %}<option value="{{ category }}" {% if selected_category == category %}selected{% endif %}>{{ category }}</option>{% endfor %}
+        </select>
+        <select name="sort" aria-label="Sort menu">
+            <option value="featured" {% if selected_sort == 'featured' %}selected{% endif %}>Featured</option>
+            <option value="price-low" {% if selected_sort == 'price-low' %}selected{% endif %}>Price: low to high</option>
+            <option value="price-high" {% if selected_sort == 'price-high' %}selected{% endif %}>Price: high to low</option>
+            <option value="name" {% if selected_sort == 'name' %}selected{% endif %}>Name: A to Z</option>
+        </select>
+        <button class="btn" type="submit">Find food</button>
+    </form>
+    <div class="category-pills">
+        <a href="{{ url_for('menu') }}" class="{% if not selected_category %}active{% endif %}">All</a>
+        {% for node in category_tree.children %}<a href="{{ url_for('menu', category=node.name, q=query, sort=selected_sort) }}" class="{% if selected_category == node.name %}active{% endif %}">{{ node.name }}</a>{% endfor %}
+    </div>
+</section>
+{% if products %}
+<section class="products">
+    {% for p in products %}
+    <article class="product">
+        <img class="product-image" src="{{ p.image }}" alt="{{ p.name }}" loading="lazy">
+        <div class="product-info">
+            <small>{{ p.category }}</small><h3>{{ p.name }}</h3><p>{{ p.description }}</p>
+            <form method="post" action="{{ url_for('add_to_cart', product_id=p.id) }}" class="product-form">
+                <details class="customize">
+                    <summary>Make it yours <span>+ paid extras</span></summary>
+                    <div class="addon-options">
+                        {% for addon_id, addon in {
+                            'cheese': {'name':'Extra cheese','price':100},
+                            'mushrooms': {'name':'Sauteed mushrooms','price':120},
+                            'patty': {'name':'Extra patty','price':300},
+                            'sauce': {'name':'Signature sauce','price':50},
+                            'jalapenos': {'name':'Jalapenos','price':60},
+                            'onions': {'name':'Crispy onions','price':70}
+                        }.items() %}
+                        <label><input type="checkbox" name="addons" value="{{ addon_id }}" data-addon-price="{{ addon.price }}"><span>{{ addon.name }}</span><b>+ Rs. {{ addon.price }}</b></label>
+                        {% endfor %}
+                    </div>
+                </details>
+                <div class="product-bottom">
+                    <strong>Rs. {{ '{:,}'.format(p.price) }}</strong>
+                    <button class="add-btn" type="submit" data-base-price="{{ p.price }}">＋ Add</button>
+                </div>
+            </form>
+        </div>
+    </article>
+    {% endfor %}
+</section>
+{% else %}
+<div class="empty panel"><h2>No bites found just yet</h2><p>Try a different search or category.</p><a class="btn" href="{{ url_for('menu') }}">Show all items</a></div>
+{% endif %}
+<div class="center-action"><a class="btn" href="{{ url_for('cart') }}">View cart ({{ cart_count }}) →</a></div>
+{% endblock %}

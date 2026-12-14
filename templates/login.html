@@ -1,1 +1,16 @@
-{% extends 'base.html' %}{% block title %}Login — PEXOVIA{% endblock %}{% block content %}<section class="form-page"><div class="step">STEP 04 / 05</div><h1>One step closer<br>to <span>great taste.</span></h1><p>Login details are requested after you review your cart.</p><form method="post" class="panel"><label>Your name</label><input name="name" placeholder="Full name" required><label>Email address</label><input type="email" name="email" placeholder="you@example.com" required><label>Password</label><input type="password" name="password" placeholder="Enter password" required><button class="btn full">Continue to checkout →</button><small class="muted">Demo login only: this version does not create a permanent account or store passwords.</small></form></section>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Your Details — BUNORA{% endblock %}
+{% block content %}
+<section class="form-page">
+    <div class="step">OPTIONAL · GUEST CHECKOUT AVAILABLE</div>
+    <h1>One step closer<br>to <span>great taste.</span></h1>
+    <p>Save your details for this order, or checkout as a guest.</p>
+    <form method="post" class="panel">
+        <label for="name">Your name</label><input id="name" name="name" autocomplete="name" maxlength="120" required>
+        <label for="email">Email address</label><input id="email" type="email" name="email" autocomplete="email" maxlength="254" required>
+        <button class="btn full">Continue to checkout →</button>
+        <small class="muted">These details are kept only in your current session.</small>
+    </form>
+    <a class="back-link" href="{{ url_for('checkout') }}">Skip sign in and continue as guest</a>
+</section>
+{% endblock %}

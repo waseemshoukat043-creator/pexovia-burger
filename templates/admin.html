@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard — BUNORA{% endblock %}
+{% block content %}
+<section class="admin-page">
+    <div class="admin-heading">
+        <div><div class="step">BUNORA KITCHEN</div><h1>Admin <span>Dashboard.</span></h1></div>
+        <form method="post" action="{{ url_for('admin_logout') }}"><input type="hidden" name="csrf_token" value="{{ admin_csrf_token }}"><button class="outline-btn">Sign out</button></form>
+    </div>
+    {% if stats %}
+    <section class="admin-stats">
+        <div class="stat-card"><small>Orders</small><strong>{{ stats.order_count }}</strong></div>
+        <div class="stat-card"><small>Gross order value</small><strong>Rs. {{ '{:,}'.format(stats.revenue|int) }}</strong></div>
+        <div class="stat-card"><small>Open orders</small><strong>{{ stats.open_orders }}</strong></div>
+        <div class="stat-card"><small>Active menu items</small><strong>{{ stats.product_count }}</strong></div>
+    </section>
+    <section class="admin-section">
+        <h2>Kitchen orders · oldest first</h2>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>Order</th><th>Customer</th><th>Phone</th><th>Total</th><th>Status</th><th>Update</th></tr></thead>
+                <tbody>
+                {% for order in orders %}
+                    <tr>
+                        <td>{{ order.order_number }}</td><td>{{ order.customer_name }}</td><td>{{ order.phone }}</td>
+                        <td>Rs. {{ '{:,}'.format(order.total|int) }}</td><td>{{ order.status }}</td>
+                        <td><form class="admin-form" method="post" action="{{ url_for('admin_update_order', order_number=order.order_number) }}">
+                            <input type="hidden" name="csrf_token" value="{{ admin_csrf_token }}">
+                            <select name="status" aria-label="Order status">
+                                {% for status in ('Received', 'Preparing', 'Ready', 'Completed', 'Cancelled') %}<option value="{{ status }}" {% if order.status == status %}selected{% endif %}>{{ status }}</option>{% endfor %}
+                            </select><button class="outline-btn">Save</button>
+                        </form></td>
+                    </tr>
+                {% else %}<tr><td colspan="6">No orders have been placed yet.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="admin-section">
+        <h2>Menu management</h2>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>Item</th><th>Category</th><th>Price</th><th>Availability</th><th>Action</th></tr></thead>
+                <tbody>
+                {% for product in products %}
+                    <tr>
+                        <td>
+                            <form class="admin-product-form" method="post" action="{{ url_for('admin_save_product') }}">
+                                <input type="hidden" name="csrf_token" value="{{ admin_csrf_token }}">
+                                <input type="hidden" name="product_id" value="{{ product.id }}">
+                                <input name="name" value="{{ product.name }}" maxlength="120" required aria-label="Item name">
+                                <input name="description" value="{{ product.description }}" maxlength="500" required aria-label="Description">
+                                <select name="category" aria-label="Category">{% for category in categories %}<option {% if product.category == category %}selected{% endif %}>{{ category }}</option>{% endfor %}</select>
+                                <input name="price" type="number" min="1" max="100000" value="{{ product.price }}" required aria-label="Price">
+                                <input name="image" type="url" value="{{ product.image }}" maxlength="1000" required aria-label="Image URL">
+                                <button class="outline-btn">Save changes</button>
+                            </form>
+                        </td>
+                        <td>{{ product.category }}</td><td>Rs. {{ '{:,}'.format(product.price) }}</td>
+                        <td>{{ 'Active' if product.active else 'Hidden' }}</td>
+                        <td><form method="post" action="{{ url_for('admin_toggle_product', product_id=product.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ admin_csrf_token }}">
+                            <button class="outline-btn">{{ 'Hide' if product.active else 'Show' }}</button>
+                        </form></td>
+                    </tr>
+                {% else %}<tr><td colspan="5">No menu items. Apply the SQL seed schema to initialize the catalog.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <h3>Add menu item</h3>
+        <form class="panel admin-product-form" method="post" action="{{ url_for('admin_save_product') }}">
+            <input type="hidden" name="csrf_token" value="{{ admin_csrf_token }}">
+            <input name="name" maxlength="120" placeholder="Item name" required>
+            <input name="description" maxlength="500" placeholder="Description" required>
+            <select name="category" required>{% for category in categories %}<option>{{ category }}</option>{% endfor %}</select>
+            <input name="price" type="number" min="1" max="100000" placeholder="Price (Rs.)" required>
+            <input name="image" type="url" maxlength="1000" placeholder="Food image URL" required>
+            <button class="btn">Add item</button>
+        </form>
+    </section>
+    {% endif %}
+</section>
+{% endblock %}

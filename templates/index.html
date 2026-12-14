@@ -1,1 +1,87 @@
-{% extends 'base.html' %}{% block content %}<section class="hero"><div class="hero-copy"><div class="eyebrow"><i></i> THE HOME OF GREAT BURGERS</div><h1>The Ultimate<br>Burger Haven<span>.</span></h1><p>Welcome to our burger paradise, where every bite is a journey into flavor perfection. Indulge in premium ingredients, expertly crafted patties, and mouthwatering sauces.</p><div class="hero-buttons"><a class="btn" href="{{ url_for('location') }}">Order now <b>↗</b></a><a class="text-btn" href="{{ url_for('location') }}">View menu <b>→</b></a></div><div class="fresh"><span>≋</span><div><strong>Freshly made.</strong><small>Always worth the bite.</small></div></div></div><div class="hero-image"><img src="{{ url_for('static', filename='images/hero-burger.png') }}" alt="Premium juicy PEXOVIA burger"></div></section><section class="below" id="about"><div><span class="eyebrow">MADE FOR BURGER LOVERS</span><h2>Big flavor. No shortcuts.</h2></div><p>Choose your favorites, add them to your cart and enjoy a simple ordering experience.</p></section>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}BUNORA — Crave It. Order It.{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="hero-copy">
+        <div class="hero-brand-lockup">
+            <span class="hero-brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 64 64"><path d="M8 30C8 17.8 18.7 9 32 9s24 8.8 24 21H8Zm1 5h46v6H9zm4 11h38a19 19 0 0 1-38 0Z"/><path class="mark-seed" d="m24 17 2 4m8-5v4m8 0 2 4"/></svg>
+            </span>
+            <span><strong>BUNORA</strong><small>FOOD ORDERING WEBSITE</small></span>
+        </div>
+        <h1>Crave It. <span>Order It.</span></h1>
+        <p class="hero-subtitle">Delicious food, just a click away!</p>
+        <a class="btn hero-cta" href="{{ url_for('location') }}">Order Now <span aria-hidden="true">→</span></a>
+        <div class="hero-benefits" aria-label="Ordering features">
+            <div><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 19h15l4-6h3l2 6v3h-3a4 4 0 0 0-8 0h-4a4 4 0 0 0-8 0H4v-5l4-5h6"/><circle cx="10" cy="22" r="2.5"/><circle cx="22" cy="22" r="2.5"/><path d="m18 13 3 6M10 10h6"/></svg></span><span>Fast<br>Delivery</span></div>
+            <div><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 3 26 7v8c0 7-4.3 11.5-10 14-5.7-2.5-10-7-10-14V7l10-4Z"/><path d="m11 16 3.2 3.2L21 12"/></svg></span><span>Secure<br>Payments</span></div>
+            <div><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12"/><path d="M11 13h.1M21 13h.1M11 19c1.2 2 2.8 3 5 3s3.8-1 5-3"/></svg></span><span>Great<br>Taste</span></div>
+        </div>
+    </div>
+    <div class="hero-food" aria-label="BUNORA burger with fries and a cold drink">
+        <div class="food-glow"></div>
+        {% if hero_fries %}<img class="hero-fries" src="{{ hero_fries.image }}" alt="{{ hero_fries.name }}" fetchpriority="high">{% endif %}
+        {% if hero_drink %}<img class="hero-drink" src="{{ hero_drink.image }}" alt="{{ hero_drink.name }}" fetchpriority="high">{% endif %}
+        <img class="hero-burger" src="{{ url_for('static', filename='images/hero-food.png') }}" alt="BUNORA signature burger" fetchpriority="high">
+        <span class="food-spark spark-one" aria-hidden="true">✦</span>
+        <span class="food-spark spark-two" aria-hidden="true">✧</span>
+    </div>
+    <div class="hero-curve" aria-hidden="true"></div>
+</section>
+
+<section class="home-section home-categories" id="menu-categories">
+    <div class="section-heading">
+        <span class="eyebrow">FEATURED CATEGORIES</span>
+        <h2>Good food for every mood.</h2>
+    </div>
+    <div class="category-links">
+        {% for category in categories %}
+        <a href="{{ url_for('location') }}"><span class="category-dot" aria-hidden="true"></span>{{ category }}<span class="category-arrow" aria-hidden="true">↗</span></a>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="home-section product-showcase">
+    <div class="section-heading section-heading-row">
+        <div><span class="eyebrow">FROM OUR GRILL</span><h2>Popular burgers.</h2></div>
+        <a class="text-btn" href="{{ url_for('location') }}">View full menu <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="home-product-grid">
+        {% for product in burgers[:3] %}
+        <article class="home-product-card">
+            <a href="{{ url_for('location') }}" class="home-product-image"><img src="{{ product.image }}" alt="{{ product.name }}" loading="lazy"></a>
+            <div class="home-product-info"><small>{{ product.category }}</small><h3>{{ product.name }}</h3><p>{{ product.description }}</p><strong>Rs. {{ '{:,}'.format(product.price) }}</strong></div>
+        </article>
+        {% else %}
+        <p class="muted">Burgers are not currently listed.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="home-section favorites-section">
+    <div class="section-heading">
+        <span class="eyebrow">A LITTLE SOMETHING EXTRA</span>
+        <h2>More from the menu.</h2>
+        <p>Explore more picks from the BUNORA menu.</p>
+    </div>
+    <div class="home-product-grid favorites-grid">
+        {% for product in featured_products %}
+        <article class="home-product-card">
+            <a href="{{ url_for('location') }}" class="home-product-image"><img src="{{ product.image }}" alt="{{ product.name }}" loading="lazy"></a>
+            <div class="home-product-info"><small>{{ product.category }}</small><h3>{{ product.name }}</h3><p>{{ product.description }}</p><strong>Rs. {{ '{:,}'.format(product.price) }}</strong></div>
+        </article>
+        {% else %}
+        <p class="muted">No menu items are currently available.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="home-section why-section" id="about">
+    <div class="why-copy"><span class="eyebrow">THE BUNORA WAY</span><h2>Order what<br>makes you <span>happy.</span></h2><p>Build your meal your way, checkout as a guest, and follow your order from the kitchen to your door.</p><a class="text-btn" href="{{ url_for('track_order') }}">Track an order <span aria-hidden="true">→</span></a></div>
+    <div class="why-features">
+        <article><span>01</span><div><h3>Your meal, your way</h3><p>Choose from our menu and add the extras you love.</p></div></article>
+        <article><span>02</span><div><h3>Simple guest checkout</h3><p>Place an order without creating an account.</p></div></article>
+        <article><span>03</span><div><h3>Order updates</h3><p>Use your order number to check its latest status.</p></div></article>
+    </div>
+</section>
+{% endblock %}

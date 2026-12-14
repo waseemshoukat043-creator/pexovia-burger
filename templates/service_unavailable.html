@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Service Temporarily Unavailable — BUNORA{% endblock %}
+{% block content %}
+<section class="form-page">
+    <div class="step">PLEASE TRY AGAIN</div>
+    <h1>We're having a <span>moment.</span></h1>
+    <p>We couldn't reach the order service. Your cart has not been cleared. Please try again shortly.</p>
+    <a class="btn" href="{{ url_for('cart') }}">Back to your cart →</a>
+</section>
+{% endblock %}

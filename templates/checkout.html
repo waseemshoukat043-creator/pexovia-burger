@@ -1,1 +1,26 @@
-{% extends 'base.html' %}{% block title %}Checkout — PEXOVIA{% endblock %}{% block content %}<section class="page-head"><div class="step">STEP 05 / 05</div><h1>Final <span>Checkout.</span></h1><p>Hi {{ session.customer.name }}, confirm your delivery details.</p></section><section class="checkout-grid"><form method="post" class="panel"><label>Phone number</label><input name="phone" type="tel" placeholder="03XXXXXXXXX" required><label>Delivery address</label><textarea name="address" rows="3" required>{{ session.get('location','') }}</textarea><button class="btn full">Place demo order →</button><small class="muted">Demo checkout only. No payment is processed and no restaurant receives this order.</small></form><aside class="summary"><h3>Your order</h3>{% for item in items %}<div><span>{{ item.name }} × {{ item.qty }}</span><b>Rs. {{ '{:,}'.format(item.subtotal) }}</b></div>{% endfor %}<hr><div class="sum-total"><span>Total</span><b>Rs. {{ '{:,}'.format(total) }}</b></div></aside></section>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Checkout — BUNORA{% endblock %}
+{% block content %}
+<section class="page-head"><div class="step">STEP 04 / 05</div><h1>Final <span>Checkout.</span></h1><p>Your order total is calculated from our menu prices and selected extras.</p></section>
+<section class="checkout-grid">
+    <form method="post" class="panel">
+        <label for="customer-name">Your name</label>
+        <input id="customer-name" name="name" autocomplete="name" value="{{ customer.get('name','') }}" maxlength="120" required>
+        <label for="customer-email">Email address <span class="muted-inline">(optional)</span></label>
+        <input id="customer-email" name="email" type="email" autocomplete="email" value="{{ customer.get('email','') }}" maxlength="254">
+        <label for="phone">Phone number</label>
+        <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="Your contact number" required>
+        <label for="address">Delivery address</label>
+        <textarea id="address" name="address" rows="3" maxlength="500" required>{{ session.get('location','') }}</textarea>
+        <button class="btn full" type="submit">Place order →</button>
+        <small class="muted">No payment is collected online. Your order details are sent to the restaurant when database service is configured.</small>
+    </form>
+    <aside class="summary">
+        <h3>Your order</h3>
+        {% for item in items %}
+        <div class="order-line"><span>{{ item.name }} × {{ item.qty }}{% if item.addons %}<small>{{ item.addons|map(attribute='name')|join(', ') }}</small>{% endif %}</span><b>Rs. {{ '{:,}'.format(item.subtotal) }}</b></div>
+        {% endfor %}
+        <hr><div class="sum-total"><span>Total</span><b>Rs. {{ '{:,}'.format(total) }}</b></div>
+    </aside>
+</section>
+{% endblock %}
